@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ERR0R 404</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#050406;
+    --red:#ff214d;
+    --deep-red:#a1001f;
+    --accent:#ff6b88;
+    --muted:#9a9a9a;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#030305 0%, #050406 100%);font-family:"Share Tech Mono", monospace;color:var(--red);-webkit-font-smoothing:antialiased;}
+  .stage{
+    position:relative;
+    width:100%;
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* CRT scanlines */
+  .scanlines::before{
+    content:""; position:absolute; inset:0;
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(255, 0, 0, 0.03) 2px,
+      rgba(255, 0, 0, 0.03) 4px
+    );
+    pointer-events:none; 
+    mix-blend-mode:overlay;
+    z-index: 15;
+  }
+  .vignette{position:absolute;inset:0;box-shadow: inset 0 120px 100px rgba(0,0,0,0.6);pointer-events:none;}
+
+
+  .error-text {
+    position: absolute;
+    top: calc(50% - 120px);
+    width: 100%;
+    text-align: center;
+    font-family: "Press Start 2P", monospace;
+    font-size: 80px;
+    color: #ff214d;
+    pointer-events: none;
+    z-index: 2;
+    text-shadow: 0 0 30px rgba(255, 33, 77, 0.8);
+    opacity: 0.95;
+    letter-spacing: normal; 
+    cursor: pointer;
+  }
+
+  .red-gradient {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255, 33, 77, 0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .sub{
+    position:absolute;
+    top:calc(50% + 20px);
+    width:100%;
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+    pointer-events:none;
+    z-index: 10;
+  }
+  .typed{ color:#f6f6f6; font-family:"Press Start 2P", monospace; font-size:12px; letter-spacing:1px; display:inline-block; padding:10px 18px; border-radius:6px; background:rgba(0,0,0,0.25); box-shadow:0 0 24px rgba(255,33,77,0.06),inset 0 -2px 20px rgba(0,0,0,0.4);}
+
+  .hud{ 
+    position:absolute; 
+    right:20px; 
+    top:24px; 
+    color:var(--accent); 
+    font-size:11px; 
+    text-align:right; 
+    background:rgba(10,10,12,0.4); 
+    padding:10px 14px; 
+    borderRadius:8px; 
+    border:1px solid rgba(255,0,0,0.06); 
+    box-shadow:0 6px 40px rgba(0,0,0,0.6);
+    opacity: 1;
+    z-index: 10;
+  }
+  .hud h4{ margin:0 0 6px 0; color:var(--red); font-size:11px; letter-spacing:1px;}
+  .hud .line{ font-family:monospace; color:#f6f6f6; }
+
+  .bug{
+    position:absolute;
+    width:42px;height:42px;
+    display:flex;align-items:center;justify-content:center;
+    user-select:none; cursor:crosshair;
+    image-rendering:pixelated;
+    -webkit-transform:translateZ(0);
+    transition:transform 0.1s ease-out;
+    z-index: 5;
+  }
+  .bug .sprite{
+    width:32px;height:32px; display:block;
+    filter: drop-shadow(0 6px 12px rgba(161,0,31,0.36));
+  }
+
+  .splatter{
+    position:absolute; width:70px;height:70px; pointer-events:none;
+    background:radial-gradient(circle at 30% 30%, rgba(255,50,75,0.95), rgba(255,40,60,0.65) 20%, rgba(180,0,30,0.25) 45%, transparent 60%);
+    border-radius:50%;
+    transform:translate(-50%,-50%) scale(0.8);
+    mix-blend-mode:screen;
+    animation:fadeSplatter 1.5s forwards;
+    filter: blur(1.2px);
+    z-index: 4;
+  }
+  @keyframes fadeSplatter{
+    0%{opacity:1; transform:translate(-50%,-50%) scale(1);}
+    80%{opacity:0.6;}
+    100%{opacity:0; transform:translate(-50%,-50%) scale(1.2);}
+  }
+
+  .homepage-btn {
+    position:absolute; 
+    bottom:60px;
+    left:50%; 
+    transform:translateX(-50%);
+    pointer-events:auto;
+    font-family:"Press Start 2P", monospace;
+    background:linear-gradient(90deg, rgba(33, 150, 255, 0.14), rgba(33, 100, 255, 0.06));
+    padding:10px 18px; 
+    color:#fff; 
+    border-radius:8px; 
+    border:1px solid rgba(33, 150, 255, 0.18);
+    box-shadow:0 6px 30px rgba(33, 100, 255, 0.12), 0 0 15px rgba(33, 150, 255, 0.03);
+    cursor:pointer;
+    z-index: 10;
+    font-size: 10px;
+    opacity: 0.8;
+    transition: all 0.3s ease;
+  }
+  .homepage-btn:hover {
+    opacity: 1;
+    box-shadow:0 8px 40px rgba(33, 150, 255, 0.2), 0 0 20px rgba(33, 150, 255, 0.1);
+    transform:translateX(-50%) scale(1.05);
+  }
+
+  .cursor-trail{ 
+    position:fixed; 
+    top:0; 
+    left:0; 
+    width:8px; 
+    height:8px; 
+    border-radius:50%; 
+    pointer-events:none; 
+    transform:translate(-50%,-50%); 
+    mix-blend-mode:screen; 
+    filter:blur(1px); 
+    z-index:9999; 
+    background:radial-gradient(circle, rgba(255,33,77,0.6), rgba(161,0,31,0.3) 40%, transparent 60%); 
+    box-shadow:0 0 12px rgba(255,33,77,0.4);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  
+  @media (max-width:520px){
+    .hud{ display:none; }
+    .sub{ top:calc(50% + 10px); font-size:12px; }
+    .error-text { font-size: 50px; top: calc(50% - 90px); }
+    .homepage-btn { bottom: 40px; font-size: 9px; padding: 8px 14px; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage scanlines" id="stage">
+    <div class="vignette"></div>
+    <div class="red-gradient"></div>
+
+    <div class="error-text" id="errorText">ERR0R 404</div>
+
+    <div class="hud" id="hud">
+      <h4>DEBUG LOG</h4>
+      <div class="line">Bugs Squashed: <span id="score">0</span></div>
+      <div class="line" id="status">Status: Active</div>
+    </div>
+
+    <div class="sub"><span class="typed" id="typedText"></span></div>
+
+    <button class="homepage-btn" onclick="location.href='/'">GO BACK TO HOMEPAGE</button>
+  </div>
+
+<script>
+
+const CONFIG = {
+  minBugs: 6,
+  bugSize: 42,
+  panicDistance: 120,
+  baseSpeed: 0.08,
+  panicMultiplier: 2.5,
+  splatterLife: 1500,
+  subText: "The page you were looking for wasn't found :(",
+};
+
+const BUG_SVG_1 = encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'>
+  <rect width='36' height='36' fill='transparent'/>
+  <g transform='translate(3 3)'>
+    <rect x='8' y='8' width='18' height='12' rx='2' ry='2' fill='#ff214d'/>
+    <rect x='4' y='12' width='5' height='2' fill='#a1001f'/>
+    <rect x='24' y='12' width='5' height='2' fill='#a1001f'/>
+    <rect x='12' y='4' width='2' height='5' fill='#ff214d'/>
+    <rect x='22' y='4' width='2' height='5' fill='#ff214d'/>
+    <rect x='14' y='22' width='2' height='2' fill='#a1001f'/>
+    <rect x='20' y='22' width='2' height='2' fill='#a1001f'/>
+    <rect x='14' y='12' width='2' height='2' fill='#fff'/>
+    <rect x='20' y='12' width='2' height='2' fill='#fff'/>
+  </g>
+</svg>`);
+
+const BUG_SVG_2 = encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'>
+  <rect width='36' height='36' fill='transparent'/>
+  <g transform='translate(3 3)'>
+    <rect x='8' y='8' width='18' height='12' rx='2' ry='2' fill='#ff214d'/>
+    <rect x='4' y='12' width='5' height='2' fill='#a1001f'/>
+    <rect x='24' y='12' width='5' height='2' fill='#a1001f'/>
+    <rect x='12' y='4' width='2' height='5' fill='#ff214d'/>
+    <rect x='22' y='4' width='2' height='5' fill='#ff214d'/>
+    <rect x='14' y='22' width='2' height='2' fill='#a1001f'/>
+    <rect x='20' y='22' width='2' height='2' fill='#a1001f'/>
+    <rect x='14' y='12' width='2' height='2' fill='#fff'/>
+    <rect x='20' y='12' width='2' height='2' fill='#fff'/>
+    <rect x='10' y='18' width='1' height='1' fill='#a1001f'/>
+    <rect x='24' y='18' width='1' height='1' fill='#a1001f'/>
+  </g>
+</svg>`);
+
+const errorText = document.getElementById('errorText');
+const originalText = "ERR0R 404";
+const glitchChars = "!@#$%^&*()_+-=[]{}|;:,.<>?/~`ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ";
+
+let glitchInterval;
+
+errorText.addEventListener('mouseenter', function() {
+  let glitchCount = 0;
+  glitchInterval = setInterval(() => {
+    let glitchedText = "";
+    for (let i = 0; i < originalText.length; i++) {
+      if (Math.random() < 0.4) {
+        glitchedText += glitchChars[Math.floor(Math.random() * glitchChars.length)];
+      } else {
+        glitchedText += originalText[i];
+      }
+    }
+    errorText.textContent = glitchedText;
+    
+    glitchCount++;
+    if (glitchCount > 8) {
+      clearInterval(glitchInterval);
+      errorText.textContent = originalText;
+    }
+  }, 100);
+});
+
+const trailElements = [];
+let mouse = {x: -9999, y: -9999};
+
+function createCursorTrail(x, y) {
+  const trail = document.createElement('div');
+  trail.className = 'cursor-trail';
+  trail.style.left = x + 'px';
+  trail.style.top = y + 'px';
+  trail.style.opacity = '0.8';
+  document.body.appendChild(trail);
+  
+  trailElements.push(trail);
+  
+  if (trailElements.length > 6) {
+    const oldTrail = trailElements.shift();
+    if (oldTrail && oldTrail.parentNode) {
+      oldTrail.parentNode.removeChild(oldTrail);
+    }
+  }
+  
+  setTimeout(() => {
+    trail.style.opacity = '0';
+    setTimeout(() => {
+      if (trail.parentNode) {
+        trail.parentNode.removeChild(trail);
+      }
+    }, 200);
+  }, 100);
+}
+
+document.addEventListener('mousemove', (e) => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+  createCursorTrail(e.clientX, e.clientY);
+});
+
+const stage = document.getElementById('stage');
+const bugs = [];
+const scoreEl = document.getElementById('score');
+let totalBugsSquashed = 0;
+let bugRespawnTimer = 0;
+
+function spawnBugs(n) {
+  for (let i = 0; i < n; i++) {
+    createBug();
+  }
+}
+
+function createBug() {
+  const b = document.createElement('div');
+  b.className = 'bug';
+  b.style.width = CONFIG.bugSize + 'px';
+  b.style.height = CONFIG.bugSize + 'px';
+  
+  const sprite = document.createElement('img');
+  sprite.className = 'sprite';
+  sprite.src = 'data:image/svg+xml;utf8,' + BUG_SVG_1;
+  b.appendChild(sprite);
+  stage.appendChild(b);
+  
+  const s = { w: window.innerWidth, h: window.innerHeight };
+  const pos = {
+    x: Math.random() * (s.w - CONFIG.bugSize),
+    y: Math.random() * (s.h - CONFIG.bugSize)
+  };
+  
+  const angle = Math.random() * Math.PI * 2;
+  const speed = CONFIG.baseSpeed * (0.5 + Math.random() * 0.5);
+  const vel = { 
+    x: Math.cos(angle) * speed, 
+    y: Math.sin(angle) * speed 
+  };
+  
+  const bug = {
+    el: b,
+    sprite: sprite,
+    pos: pos,
+    vel: vel,
+    alive: true,
+    panic: false,
+    frame: 0,
+    directionChangeTimer: 0
+  };
+  
+  b.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    if (!bug.alive) return;
+    squashBug(bug);
+  });
+  
+  bugs.push(bug);
+  updateBugPosition(bug);
+}
+
+function updateBugPosition(bug) {
+  bug.el.style.left = bug.pos.x + 'px';
+  bug.el.style.top = bug.pos.y + 'px';
+}
+
+function updateBugs(dt) {
+  const s = { w: window.innerWidth, h: window.innerHeight };
+  
+  bugRespawnTimer += dt;
+  if (bugRespawnTimer > 500 && bugs.length < CONFIG.minBugs) {
+    createBug();
+    bugRespawnTimer = 0;
+  }
+  
+  for (const bug of bugs) {
+    if (!bug.alive) continue;
+    
+    bug.frame += dt * 0.01;
+    bug.sprite.src = 'data:image/svg+xml;utf8,' + 
+      (Math.floor(bug.frame) % 2 === 0 ? BUG_SVG_1 : BUG_SVG_2);
+
+    const dx = bug.pos.x - mouse.x;
+    const dy = bug.pos.y - mouse.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    
+    if (dist < CONFIG.panicDistance) {
+      if (!bug.panic) bug.panic = true;
+      
+      const awayX = dx / dist;
+      const awayY = dy / dist;
+      
+      const targetSpeed = CONFIG.baseSpeed * CONFIG.panicMultiplier;
+      const currentSpeed = Math.sqrt(bug.vel.x * bug.vel.x + bug.vel.y * bug.vel.y);
+      
+      if (currentSpeed < targetSpeed) {
+        bug.vel.x = bug.vel.x * 0.9 + awayX * targetSpeed * 0.1;
+        bug.vel.y = bug.vel.y * 0.9 + awayY * targetSpeed * 0.1;
+      }
+      
+    } else {
+      bug.panic = false;
+      
+      bug.directionChangeTimer += dt;
+      if (bug.directionChangeTimer > 1000 + Math.random() * 2000) {
+        const newAngle = Math.random() * Math.PI * 2;
+        bug.vel.x = Math.cos(newAngle) * CONFIG.baseSpeed * (0.7 + Math.random() * 0.6);
+        bug.vel.y = Math.sin(newAngle) * CONFIG.baseSpeed * (0.7 + Math.random() * 0.6);
+        bug.directionChangeTimer = 0;
+      }
+    }
+    
+    bug.pos.x += bug.vel.x * dt;
+    bug.pos.y += bug.vel.y * dt;
+    
+    if (bug.pos.x < 0 || bug.pos.x > s.w - CONFIG.bugSize) {
+      bug.vel.x *= -0.8;
+      bug.pos.x = Math.max(0, Math.min(s.w - CONFIG.bugSize, bug.pos.x));
+    }
+    if (bug.pos.y < 0 || bug.pos.y > s.h - CONFIG.bugSize) {
+      bug.vel.y *= -0.8;
+      bug.pos.y = Math.max(0, Math.min(s.h - CONFIG.bugSize, bug.pos.y));
+    }
+    
+    updateBugPosition(bug);
+  }
+}
+
+function squashBug(bug) {
+  bug.alive = false;
+  bug.el.style.opacity = '0';
+  bug.el.style.transition = 'opacity 0.2s ease';
+  
+  const spl = document.createElement('div');
+  spl.className = 'splatter';
+  spl.style.left = (bug.pos.x + CONFIG.bugSize / 2) + 'px';
+  spl.style.top = (bug.pos.y + CONFIG.bugSize / 2) + 'px';
+  document.body.appendChild(spl);
+  
+  setTimeout(() => spl.remove(), CONFIG.splatterLife);
+  setTimeout(() => {
+    if (bug.el.parentNode) {
+      bug.el.parentNode.removeChild(bug.el);
+    }
+    const index = bugs.indexOf(bug);
+    if (index > -1) {
+      bugs.splice(index, 1);
+    }
+  }, 200);
+  
+  incrementScore();
+}
+
+function incrementScore() {
+  totalBugsSquashed++;
+  scoreEl.textContent = totalBugsSquashed;
+}
+
+let isShaking = false;
+function applyInstability() {
+  const stage = document.querySelector('.stage');
+  
+  if (!isShaking && Math.random() < 0.08) {
+    isShaking = true;
+    const shakeDuration = 300 + Math.random() * 400;
+    const shakeStart = Date.now();
+    
+    function performShake() {
+      if (Date.now() - shakeStart < shakeDuration) {
+        const shakeX = (Math.random() - 0.5) * 3;
+        const shakeY = (Math.random() - 0.5) * 3;
+        stage.style.transform = `translate(${shakeX}px, ${shakeY}px)`;
+        requestAnimationFrame(performShake);
+      } else {
+        stage.style.transform = 'translate(0px, 0px)';
+        isShaking = false;
+      }
+    }
+    performShake();
+  }
+  
+  if (Math.random() < 0.04) {
+    stage.style.transition = 'filter 0.08s ease';
+    stage.style.filter = 'brightness(0.8) contrast(1.2)';
+    setTimeout(() => {
+      stage.style.filter = 'brightness(1) contrast(1)';
+    }, 60 + Math.random() * 80);
+  }
+  
+  setTimeout(applyInstability, 500 + Math.random() * 1000);
+}
+
+function init() {
+  spawnBugs(CONFIG.minBugs);
+  typeSubtext(CONFIG.subText);
+  applyInstability();
+}
+
+const typedEl = document.getElementById('typedText');
+function typeSubtext(text, speed = 40) {
+  typedEl.textContent = "";
+  let i = 0;
+  function step() {
+    if (i <= text.length) {
+      typedEl.textContent = text.slice(0, i);
+      i++;
+      setTimeout(step, speed + Math.random() * 25);
+    }
+  }
+  step();
+}
+
+let lastTime = performance.now();
+function gameLoop(currentTime) {
+  const dt = Math.min(30, currentTime - lastTime);
+  lastTime = currentTime;
+  
+  updateBugs(dt);
+  requestAnimationFrame(gameLoop);
+}
+
+init();
+gameLoop(performance.now());
+
+document.addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() === 'r') {
+    document.querySelectorAll('.splatter').forEach(s => s.remove());
+    document.querySelectorAll('.bug').forEach(b => b.remove());
+    bugs.length = 0;
+    spawnBugs(CONFIG.minBugs);
+    totalBugsSquashed = 0;
+    scoreEl.textContent = '0';
+  }
+});
+</script>
+</body>
+</html>
